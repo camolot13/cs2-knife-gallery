@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>CS2 Knife Combo Gallery</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <style>
+    body{margin:0;font-family:system-ui;background:#0b0f14;color:#e9eef7}
+    header{padding:16px;border-bottom:1px solid #1c2636}
+    h1{margin:0;font-size:18px}
+    .wrap{max-width:1200px;margin:auto;padding:16px}
+    .section{margin-top:24px}
+    .section h2{border-bottom:1px solid #1c2636;padding-bottom:6px}
+    details{margin-top:10px}
+    summary{cursor:pointer;font-weight:600}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:10px}
+    img{width:100%;border-radius:10px;border:1px solid #1c2636}
+  </style>
+</head>
+<body>
+<header>
+  <h1>CS2 Knife Combo Gallery</h1>
+</header>
+
+<div class="wrap" id="out">Loading gallery…</div>
+
+<script>
+fetch("gallery.json")
+  .then(r => r.json())
+  .then(data => {
+    const out = document.getElementById("out");
+    out.innerHTML = "";
+    Object.keys(data).sort().forEach(knife => {
+      const section = document.createElement("div");
+      section.className = "section";
+      section.innerHTML = `<h2>${knife}</h2>`;
+      Object.keys(data[knife]).sort().forEach(finish => {
+        const d = document.createElement("details");
+        d.open = true;
+        d.innerHTML = `<summary>${finish}</summary>`;
+        const grid = document.createElement("div");
+        grid.className = "grid";
+        data[knife][finish].forEach(img => {
+          const i = document.createElement("img");
+          i.src = img;
+          grid.appendChild(i);
+        });
+        d.appendChild(grid);
+        section.appendChild(d);
+      });
+      out.appendChild(section);
+    });
+  })
+  .catch(() => {
+    document.getElementById("out").innerText =
+      "gallery.json not found. Make sure it is uploaded to the repo root.";
+  });
+</script>
+</body>
+</html>
